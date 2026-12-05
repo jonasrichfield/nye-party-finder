@@ -1,0 +1,2062 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NYE 2026 Party Finder — NYC & NJ</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            obsidian: '#060811',
+            midnight: '#0c1122',
+            champagne: {
+              300: '#fde68a',
+              400: '#f5d061',
+              500: '#e2b74b',
+              600: '#c7982c',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: #060811;
+      color: #f8fafc;
+      overflow-x: hidden;
+    }
+
+    /* Ambient midnight celebration background */
+    .bg-midnight-glow {
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(168, 85, 247, 0.14) 0%, transparent 40%),
+        radial-gradient(circle at 85% 20%, rgba(245, 208, 97, 0.12) 0%, transparent 42%),
+        radial-gradient(circle at 50% 85%, rgba(236, 72, 153, 0.10) 0%, transparent 45%);
+      background-attachment: fixed;
+    }
+
+    /* Glassmorphic card */
+    .glass-card {
+      background: rgba(15, 22, 41, 0.68);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .glass-card-hover {
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .glass-card-hover:hover {
+      border-color: rgba(245, 208, 97, 0.35);
+      box-shadow: 0 12px 32px -12px rgba(245, 208, 97, 0.16);
+    }
+
+    /* Option button active state */
+    .option-card {
+      transition: all 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .option-card.selected {
+      background: linear-gradient(135deg, rgba(245, 208, 97, 0.16), rgba(168, 85, 247, 0.16));
+      border-color: #f5d061;
+      box-shadow: 0 0 0 1px rgba(245, 208, 97, 0.45), 0 8px 24px -8px rgba(245, 208, 97, 0.25);
+    }
+
+    /* Smooth fade-in animation */
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .animate-fade-up {
+      animation: fadeSlideUp 0.32s ease-out forwards;
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #060811;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1e293b;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #334155;
+    }
+  </style>
+</head>
+<body class="bg-midnight-glow min-h-screen flex flex-col antialiased selection:bg-champagne-400/30 selection:text-champagne-300">
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-40 border-b border-white/10 bg-[#060811]/80 backdrop-blur-md">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <button onclick="goHome()" class="flex items-center gap-2.5 text-left group focus:outline-none">
+        <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-champagne-400 via-amber-300 to-fuchsia-500 flex items-center justify-center text-obsidian font-extrabold text-sm shadow-lg shadow-champagne-400/20 group-hover:scale-105 transition-transform">
+          26
+        </span>
+        <div>
+          <div class="text-sm sm:text-base font-bold tracking-tight text-white leading-none">NYE 2026 Party Finder</div>
+          <div class="text-[11px] text-slate-400 tracking-wide uppercase mt-0.5">NYC &amp; New Jersey · 50 Curated Options</div>
+        </div>
+      </button>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <button id="navShortlistBtn" onclick="openShortlistView()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs sm:text-sm font-medium text-slate-200 transition">
+          <svg class="w-4 h-4 text-pink-400" fill="currentColor" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+          <span>Shortlist</span>
+          <span id="shortlistCountBadge" class="ml-0.5 px-1.5 py-0.5 rounded-full bg-pink-500/20 text-pink-300 text-xs font-bold">0</span>
+        </button>
+        <button onclick="openBrowseAll()" class="hidden sm:inline-flex items-center px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs sm:text-sm font-medium text-slate-300 transition">
+          Browse All 50
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main App Container -->
+  <main id="appRoot" class="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
+    <!-- Dynamic views injected here -->
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-white/5 py-6 text-center text-xs text-slate-500 px-4">
+    <p>NYE 2026 Party Finder · Thursday, December 31, 2026 · Prices are per person (starting tiers may rise). Nothing is booked.</p>
+  </footer>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-300">
+    <div class="glass-card px-4 py-2.5 rounded-xl border border-champagne-400/40 text-sm text-white shadow-xl flex items-center gap-2">
+      <span id="toastText">Saved to shortlist</span>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. COMPLETE DATASET OF ALL 50 NYE 2026 PARTIES (NYC & NJ)
+    // =========================================================================
+    const PARTIES = [
+      {
+        id: 1,
+        name: "Nebula — NYE with Yellow Claw",
+        address: "135 W 41st St, Midtown Manhattan",
+        region: "NYC - Manhattan",
+        state: "NYC",
+        priceText: "From $88",
+        minPrice: 88,
+        times: "11:00 PM – finish not stated",
+        openBarStatus: "NOT_STATED",
+        openBarText: "Not stated",
+        music: "Yellow Claw headlines (only act named); genre not stated in the listing",
+        musicTags: ["house/edm"],
+        crowd: "21+; strict dress code and doorman's-discretion entry — dressed-up Midtown club crowd (inference)",
+        crowdTags: ["upscale"],
+        scale: "big",
+        late: "late",
+        url: "https://yaynyc.com/parties/venue/nebula"
+      },
+      {
+        id: 2,
+        name: "3 Dollar Bill — NYE: The Future",
+        address: "260 Meserole St, East Williamsburg, Brooklyn",
+        region: "NYC - Brooklyn",
+        state: "NYC",
+        priceText: "$50–75",
+        minPrice: 50,
+        times: "9:00 PM – ~6:00 AM",
+        openBarStatus: "NO",
+        openBarText: "NO",
+        music: "Hosts Tiffany \"New York\" Pollard & Julie J; Princess Superstar DJs the midnight set; DJs Boyyyish, P_A_T, ARRA; drag shows all night; genre not stated",
+        musicTags: ["live/drag", "pop/top40", "house/edm"],
+        crowd: "21+, no re-entry; Brooklyn's largest queer nightclub — LGBTQ dance-floor crowd (inference)",
+        crowdTags: ["lgbtq", "underground"],
+        scale: "big",
+        late: "marathon",
+        url: "https://www.eventim.com/event/new-years-eve-at-3-dollar-bill-3-dollar-bill-22460924/"
+      },
+      {
+        id: 3,
+        name: "Paragon — Thunderpuss, 550am, DJ Warning",
+        address: "990 Broadway, Bushwick, Brooklyn",
+        region: "NYC - Brooklyn",
+        state: "NYC",
+        priceText: "$67.98 (fees included)",
+        minPrice: 68,
+        times: "9:30 PM – 3:00 AM",
+        openBarStatus: "NO",
+        openBarText: "NO",
+        music: "Thunderpuss (gay-circuit house legends), 550am, DJ Warning; genre not stated on the listing",
+        musicTags: ["house/edm"],
+        crowd: "21+, \"dress 2 impress,\" explicit safer-space rules — gay-circuit-leaning house crowd (inference)",
+        crowdTags: ["lgbtq", "underground"],
+        scale: "mid",
+        late: "late",
+        url: "https://dice.fm/event/nylqoq-new-years-eve-thunderpuss-550am-dj-warning-31st-dec-paragon-new-york-city-tickets"
+      },
+      {
+        id: 4,
+        name: "Jimi Jules at Brooklyn Pacha",
+        address: "140 Stewart Ave, East Williamsburg, Brooklyn",
+        region: "NYC - Brooklyn",
+        state: "NYC",
+        priceText: "$135 (selling fast, 33 left at this tier when checked)",
+        minPrice: 135,
+        times: "10:00 PM – 4:00 AM",
+        openBarStatus: "NO",
+        openBarText: "NO",
+        music: "Jimi Jules — melodic house, per the venue",
+        musicTags: ["house/edm"],
+        crowd: "21+; GA dance floor plus a Backstage VIP tier — big-room electronic crowd with a VIP layer (inference)",
+        crowdTags: ["underground", "upscale"],
+        scale: "big",
+        late: "late",
+        url: "https://pacha-nyc.com/event/jimi-jules-31-12-2026"
+      },
+      {
+        id: 5,
+        name: "House of Yes — New Year's Eve",
+        address: "2 Wyckoff Ave, Bushwick, Brooklyn",
+        region: "NYC - Brooklyn",
+        state: "NYC",
+        priceText: "From $43.26 (fees included)",
+        minPrice: 43,
+        times: "9:00 PM – 4:00 AM",
+        openBarStatus: "NO",
+        openBarText: "NO",
+        music: "Tony Humphries, Narciss, Sissies of Mercy, Lauren Ritter, Niki Sadeki; genre not stated",
+        musicTags: ["house/edm", "disco", "live/drag"],
+        crowd: "Listing urges dressing as \"the most extravagant version of yourself\"; secret performances, no phones on the dance floor — glamorous, costumed, queer-friendly crowd",
+        crowdTags: ["lgbtq", "underground"],
+        scale: "mid",
+        late: "late",
+        url: "https://dice.fm/venue/house-of-yes-aw6d"
+      },
+      {
+        id: 6,
+        name: "Elsewhere — San Pacho + more",
+        address: "599 Johnson Ave, Bushwick, Brooklyn",
+        region: "NYC - Brooklyn",
+        state: "NYC",
+        priceText: "From $55 ($58.36 with fees)",
+        minPrice: 55,
+        times: "9:00 PM – 4:00 AM",
+        openBarStatus: "NO",
+        openBarText: "NO",
+        music: "Listing states \"Electronic, Tech House\" — Hall: San Pacho, MARTA, Soraya; Zone One: Ben Miller + more; Loft: CatLadyHi, Camila Wolfe, Jeny Michelle",
+        musicTags: ["house/edm"],
+        crowd: "21+; inclusive-community venue with VIP group packages — underground-electronic crowd (inference)",
+        crowdTags: ["underground", "lgbtq"],
+        scale: "mid",
+        late: "late",
+        url: "https://www.eventbrite.com/e/elsewhere-new-years-eve-san-pacho-more-tba-tickets-2002092482510"
+      },
+      {
+        id: 7,
+        name: "99 Scott — Tinzo + Jojo, DJ Minx",
+        address: "99 Scott Ave, Bushwick, Brooklyn",
+        region: "NYC - Brooklyn",
+        state: "NYC",
+        priceText: "From $45 ($58.36 with fees)",
+        minPrice: 45,
+        times: "10:00 PM – 4:00 AM",
+        openBarStatus: "NO",
+        openBarText: "NO",
+        music: "Tinzo + Jojo and DJ Minx; listing states \"Electronic\"",
+        musicTags: ["house/edm", "disco"],
+        crowd: "No-phones, face-each-other house rules — music-first dance crowd (inference)",
+        crowdTags: ["underground"],
+        scale: "big",
+        late: "late",
+        url: "https://www.eventbrite.com/e/elsewhere-presents-new-years-eve-at-99-scott-tinzo-jojo-dj-minx-tickets-2003616626265"
+      },
+      {
+        id: 8,
+        name: "Good Room — Eli Escobar open-to-close",
+        address: "98 Meserole Ave, Greenpoint, Brooklyn",
+        region: "NYC - Brooklyn",
+        state: "NYC",
+        priceText: "$68.55",
+        minPrice: 69,
+        times: "9:00 PM – 6:00 AM",
+        openBarStatus: "PARTIAL",
+        openBarText: "PARTIAL (9–10 PM only) + midnight champagne toast",
+        music: "Eli Escobar all night in the main room; Justin Strauss all night in the Bad Room; genre not stated",
+        musicTags: ["house/edm", "disco"],
+        crowd: "Billed as \"a club night, not a gala,\" with a printed safe-space policy — local regulars, not bottle service (inference)",
+        crowdTags: ["underground", "lgbtq", "casual"],
+        scale: "mid",
+        late: "marathon",
+        url: "https://www.nightlifemag.com/blog/the-new-years-eve-map-the-dance-floors-and-the-nights-that-arent"
+      },
+      {
+        id: 9,
+        name: "Sony Hall — NYC Best NYE Party",
+        address: "235 W 46th St, Times Square, Manhattan",
+        region: "NYC - Manhattan",
+        state: "NYC",
+        priceText: "From $33.30",
+        minPrice: 33,
+        times: "9:00 PM – 4:00 AM",
+        openBarStatus: "YES",
+        openBarText: "YES — 5-hour premium",
+        music: "Unnamed live DJ; listing states \"House, Top 40, Pop, Hip Hop & Mashups\"",
+        musicTags: ["house/edm", "pop/top40", "hiphop"],
+        crowd: "21+, semi-formal dress code, NYPD Times Square screening, printed ticket required — mainstream, tourist-heavy crowd (inference)",
+        crowdTags: ["casual", "upscale"],
+        scale: "big",
+        late: "late",
+        url: "https://www.eventbrite.com/e/nyc-best-nye-2027-party-sony-hall-w-5-hour-open-bar-tickets-2005516429628"
+      },
+      {
+        id: 10,
+        name: "Le Bain at The Standard",
+        address: "444 W 13th St, Meatpacking, Manhattan",
+        region: "NYC - Manhattan",
+        state: "NYC",
+        priceText: "From $75",
+        minPrice: 75,
+        times: "From 9:00 PM – finish not stated",
+        openBarStatus: "NO",
+        openBarText: "NO",
+        music: "DJs AQUTIE, Zillion, Ultra Violet; genre not stated",
+        musicTags: ["house/edm", "disco"],
+        crowd: "Rooftop hotel club with bottle-service tables — upscale, fashion-leaning crowd (inference)",
+        crowdTags: ["upscale", "lgbtq"],
+        scale: "mid",
+        late: "late",
+        url: "https://www.eventbrite.com/e/le-bain-new-years-eve-2027-tickets-2005170033548"
+      },
+      {
+        id: 11,
+        name: "The Crown Rooftop @ Hotel 50 Bowery",
+        address: "21st floor, 50 Bowery, Chinatown, Manhattan",
+        region: "NYC - Manhattan",
+        state: "NYC",
+        priceText: "From $48.80",
+        minPrice: 49,
+        times: "8:00 PM – 4:00 AM",
+        openBarStatus: "YES",
+        openBarText: "YES — 5-hour premium (from 9 PM)",
+        music: "Unnamed \"special guest DJ\"; genre not stated",
+        musicTags: ["pop/top40"],
+        crowd: "\"Sophisticated nightlife\" copy, tables up to ~$3,523 — upscale hotel-rooftop crowd (inference)",
+        crowdTags: ["upscale"],
+        scale: "mid",
+        late: "late",
+        url: "https://www.eventbrite.com/e/the-crown-rooftop-hotel-50-bowery-tickets-2005489471997"
+      },
+      {
+        id: 12,
+        name: "Paris Café NYE27",
+        address: "119 Peck Slip, South Street Seaport, Manhattan",
+        region: "NYC - Manhattan",
+        state: "NYC",
+        priceText: "From $37.05",
+        minPrice: 37,
+        times: "9:00 PM – 2:00 AM",
+        openBarStatus: "YES",
+        openBarText: "YES — 5-hour premium",
+        music: "Live DJs; listing states \"Top 40, House, Hip-Hop, and Dance\"",
+        musicTags: ["pop/top40", "house/edm", "hiphop"],
+        crowd: "Historic brasserie, \"downtown sophistication,\" VIP tables — older, dressier crowd (inference)",
+        crowdTags: ["upscale", "casual"],
+        scale: "small",
+        late: "classic",
+        url: "https://www.eventbrite.com/e/paris-cafe-nye27-tickets-2004817930398"
+      },
+      {
+        id: 13,
+        name: "Hotel Alameda NYE 27",
+        address: "518 W 27th St, Chelsea, Manhattan",
+        region: "NYC - Manhattan",
+        state: "NYC",
+        priceText: "From $37.05",
+        minPrice: 37,
+        times: "9:00 PM – 4:00 AM",
+        openBarStatus: "YES",
+        openBarText: "YES — 4-hour",
+        music: "No named acts; \"the hottest DJs\" across floors plus vinyl-driven sets in the basement bar; genre not stated",
+        musicTags: ["disco", "pop/top40"],
+        crowd: "Multi-floor boutique-hotel party — stylish hotel crowd (inference)",
+        crowdTags: ["upscale"],
+        scale: "mid",
+        late: "late",
+        url: "https://www.eventbrite.com/e/hotel-alameda-nye-27-tickets-1994625051222"
+      },
+      {
+        id: 14,
+        name: "Capitale New Year's Eve",
+        address: "130 Bowery, Lower East Side, Manhattan",
+        region: "NYC - Manhattan",
+        state: "NYC",
+        priceText: "~$110 (fees included)",
+        minPrice: 110,
+        times: "8:00 PM – 3:00 AM",
+        openBarStatus: "YES",
+        openBarText: "YES — 6-hour + champagne toast",
+        music: "Unnamed live DJ; listing states \"Top 40, House, and Hip Hop\"",
+        musicTags: ["pop/top40", "house/edm", "hiphop"],
+        crowd: "Grand ballroom, VIP tables, marketed to ages 21–55 with gowns-and-marble copy — upscale, dressed-up ballroom crowd (inference)",
+        crowdTags: ["upscale"],
+        scale: "big",
+        late: "late",
+        url: "https://newyearsevecentral.com/newyork/newyearseve/capitale-new-years-eve-les-new-york"
+      },
+      {
+        id: 15,
+        name: "Tavern 29 NYE",
+        address: "47 E 29th St, NoMad, Manhattan",
+        region: "NYC - Manhattan",
+        state: "NYC",
+        priceText: "$45.23",
+        minPrice: 45,
+        times: "9:00 PM – 1:00 AM",
+        openBarStatus: "NOT_STATED",
+        openBarText: "Not stated",
+        music: "Unnamed live DJ; listing states \"hip-hop, EDM, and Top 40\"",
+        musicTags: ["hiphop", "house/edm", "pop/top40"],
+        crowd: "Listing explicitly welcomes \"singles and couples of all orientations\" — casual, mixed social crowd across 3 floors",
+        crowdTags: ["casual", "lgbtq"],
+        scale: "mid",
+        late: "classic",
+        url: "https://www.eventbrite.com/e/nyc-new-years-eve-2027-at-tavern-29-3-floors-1-party-tickets-2004915309662"
+      },
+      {
+        id: 16,
+        name: "Savings Bank ft. Chromeo (DJ set)",
+        address: "One Hanson Place, Fort Greene, Brooklyn",
+        region: "NYC - Brooklyn",
+        state: "NYC",
+        priceText: "$133.63",
+        minPrice: 134,
+        times: "8:00 PM – 2:00 AM",
+        openBarStatus: "NOT_STATED",
+        openBarText: "Not stated",
+        music: "Chromeo headline DJ set; no other acts or genre stated",
+        musicTags: ["disco", "house/edm", "live/drag"],
+        crowd: "One-off party in a landmark bank tower, GA-only — concert-style crowd drawn by the headliner (inference)",
+        crowdTags: ["underground", "casual"],
+        scale: "big",
+        late: "classic",
+        url: "https://www.eventbrite.com/e/new-years-eve-savings-bank-ft-chromeo-dj-set-tickets-2004790879488"
+      },
+      {
+        id: 17,
+        name: "Unveiled NYE 27",
+        address: "94 N 13th St, Williamsburg, Brooklyn",
+        region: "NYC - Brooklyn",
+        state: "NYC",
+        priceText: "From $37.05",
+        minPrice: 37,
+        times: "9:00 PM – 4:00 AM",
+        openBarStatus: "YES",
+        openBarText: "YES — premium (hours not stated)",
+        music: "Unnamed DJs; listing states \"house, techno, open format, and late-night anthems\"",
+        musicTags: ["house/edm", "pop/top40"],
+        crowd: "The listing itself promises an \"elevated,\" \"fashion-forward, high-energy crowd,\" with VIP tables",
+        crowdTags: ["upscale"],
+        scale: "mid",
+        late: "late",
+        url: "https://www.eventbrite.com/e/unveiled-nye-26-nyc-tickets-1994749532549"
+      },
+      {
+        id: 18,
+        name: "El Nico Rooftop NYE 27",
+        address: "288 N 8th St (The Penny), Williamsburg, Brooklyn",
+        region: "NYC - Brooklyn",
+        state: "NYC",
+        priceText: "From $37.05",
+        minPrice: 37,
+        times: "8:00 PM – 2:00 AM",
+        openBarStatus: "NOT_STATED",
+        openBarText: "Not stated",
+        music: "Unnamed live DJs, \"high-energy dance floor\"; genre not stated",
+        musicTags: ["pop/top40", "house/edm"],
+        crowd: "Chic, intimate hotel rooftop with bottle service — smaller, stylish rooftop crowd (inference)",
+        crowdTags: ["upscale"],
+        scale: "small",
+        late: "classic",
+        url: "https://www.eventbrite.com/e/el-nico-rooftop-nye-27-williamsburg-bklyn-tickets-1994872305767"
+      },
+      {
+        id: 19,
+        name: "Superior Ingredients NYE 27",
+        address: "74 Wythe Ave, Williamsburg, Brooklyn",
+        region: "NYC - Brooklyn",
+        state: "NYC",
+        priceText: "$91.95",
+        minPrice: 92,
+        times: "9:00 PM – 4:00 AM",
+        openBarStatus: "YES",
+        openBarText: "YES — 5-hour premium",
+        music: "\"Special guest DJs,\" none named; genre not stated",
+        musicTags: ["house/edm", "pop/top40"],
+        crowd: "21+; club room + skyline roof, Joonbug-promoted — mainstream Brooklyn NYE crowd (inference)",
+        crowdTags: ["casual", "upscale"],
+        scale: "big",
+        late: "late",
+        url: "https://ra.co/events/2549108"
+      },
+      {
+        id: 20,
+        name: "Arlo Williamsburg — The Knocks",
+        address: "96 Wythe Ave, Williamsburg, Brooklyn",
+        region: "NYC - Brooklyn",
+        state: "NYC",
+        priceText: "From $95",
+        minPrice: 95,
+        times: "9:00 PM – 2:00 AM",
+        openBarStatus: "PARTIAL",
+        openBarText: "PARTIAL — 2-hour",
+        music: "The Knocks headline \"alongside some of New York's top DJs\" across 3 spaces; genre not stated",
+        musicTags: ["house/edm", "disco", "pop/top40"],
+        crowd: "21+; multi-level hotel takeover with tables — upscale hotel-party crowd (inference)",
+        crowdTags: ["upscale"],
+        scale: "big",
+        late: "classic",
+        url: "https://yaynyc.com/parties/new-years-eve"
+      },
+      {
+        id: 21,
+        name: "Nowadays: New Years Nonstop",
+        address: "56-06 Cooper Ave, Ridgewood, Queens",
+        region: "NYC - Queens",
+        state: "NYC",
+        priceText: "From $35 (timed entry)",
+        minPrice: 35,
+        times: "10:00 PM Dec 31 – runs all weekend (74-hour marathon)",
+        openBarStatus: "NO",
+        openBarText: "NO",
+        music: "Huge announced lineup across the run — Ron Trent (6-hour set), Daniele Baldelli, Objekt, Ben UFO, Toribio, Cosmo, Lauren Flax, Mike Servito + many more; house, cosmic, electro, techno",
+        musicTags: ["house/edm", "disco"],
+        crowd: "21+; safer-space rules, no phones on the dance floor — committed underground dance-music crowd (inference)",
+        crowdTags: ["underground", "lgbtq"],
+        scale: "mid",
+        late: "marathon",
+        url: "https://ra.co/events/2576544"
+      },
+      {
+        id: 22,
+        name: "ReSolute NYE at H0L0",
+        address: "1090 Wyckoff Ave, Ridgewood, Queens",
+        region: "NYC - Queens",
+        state: "NYC",
+        priceText: "$43.80–$82.15",
+        minPrice: 44,
+        times: "10:00 PM Dec 31 – 5:00 AM Jan 2",
+        openBarStatus: "NO",
+        openBarText: "NO",
+        music: "Line-up not announced yet (the listing says so outright; the promoter books house/techno, but nothing is confirmed for this night)",
+        musicTags: ["house/edm"],
+        crowd: "31-hour marathon at a raw club space — underground house/techno crowd (inference)",
+        crowdTags: ["underground"],
+        scale: "mid",
+        late: "marathon",
+        url: "https://fulltechno.club/us/events/resolute-new-years-eve-and-day-december-31-h0l0-new-york/"
+      },
+      {
+        id: 23,
+        name: "Marquee New York — Loud Luxury",
+        address: "289 10th Ave, Chelsea, Manhattan",
+        region: "NYC - Manhattan",
+        state: "NYC",
+        priceText: "From $189.22 (tiers rising)",
+        minPrice: 189,
+        times: "9:00 PM – 4:00 AM (arrive before 12:30 AM)",
+        openBarStatus: "NOT_STATED",
+        openBarText: "Not stated",
+        music: "Loud Luxury headlines; seller copy: \"house hits and dance anthems\"",
+        musicTags: ["house/edm", "pop/top40"],
+        crowd: "21+; bottle service or GA at a big-room mega-club — bottle-service-heavy crowd (inference)",
+        crowdTags: ["upscale"],
+        scale: "big",
+        late: "late",
+        url: "https://www.nightlifemag.com/blog/the-new-years-eve-map-the-dance-floors-and-the-nights-that-arent"
+      },
+      {
+        id: 24,
+        name: "Marquee Skydeck at Edge",
+        address: "30 Hudson Yards, 100th floor, Manhattan",
+        region: "NYC - Manhattan",
+        state: "NYC",
+        priceText: "From $200 + fees",
+        minPrice: 200,
+        times: "9:00 PM – 2:00 AM",
+        openBarStatus: "YES",
+        openBarText: "YES — premium all evening + light bites + toast",
+        music: "No DJ named — the listing says \"DJ announcement to come soon\"",
+        musicTags: ["pop/top40", "house/edm"],
+        crowd: "21+; \"upscale nightclub attire strictly enforced,\" VIP tables — affluent, dressed-up crowd (partly inference)",
+        crowdTags: ["upscale"],
+        scale: "big",
+        late: "classic",
+        url: "https://nycnewyears.com/nyc-new-years-eve-marquee-skydeck-at-edge-hudson-yards/"
+      },
+      {
+        id: 25,
+        name: "Musica — Rose Gold Presents NYE",
+        address: "637 W 50th St, Hell's Kitchen, Manhattan",
+        region: "NYC - Manhattan",
+        state: "NYC",
+        priceText: "From $29.99",
+        minPrice: 30,
+        times: "9:00 PM – 4:00 AM",
+        openBarStatus: "NOT_STATED",
+        openBarText: "Not stated",
+        music: "Unnamed DJs; listing states house/EDM across two floors including the Whisper Room",
+        musicTags: ["house/edm"],
+        crowd: "21+; \"dress to impress, upscale and stylish\" — upscale club crowd (partly inference)",
+        crowdTags: ["upscale"],
+        scale: "big",
+        late: "late",
+        url: "https://www.eventbrite.com/e/new-years-eve-at-musica-tickets-2004489533153"
+      },
+      {
+        id: 26,
+        name: "Somewhere Nowhere — The Book of the Forbidden",
+        address: "112 W 25th St, Chelsea, Manhattan",
+        region: "NYC - Manhattan",
+        state: "NYC",
+        priceText: "From ~$237–261",
+        minPrice: 237,
+        times: "Doors 7:30 PM – finish not stated",
+        openBarStatus: "YES",
+        openBarText: "YES — 4.5-hour premium (8:00 PM–12:30 AM) + toast",
+        music: "No DJs or genre announced for 2026 yet; listing promises theatrical immersive performers and \"international DJs\"",
+        musicTags: ["live/drag", "house/edm"],
+        crowd: "Strictly 21+; fantasy-garden theme, costumed performers, $237+ tickets — upscale, theatrical crowd (inference)",
+        crowdTags: ["upscale"],
+        scale: "mid",
+        late: "late",
+        url: "https://nightout.com/events/v/the-book-of-forbidden-new-year-s-eve-somewhere-nowhere-nyc-new-york-2026-12-31/tickets"
+      },
+      {
+        id: 27,
+        name: "TAO Downtown Nightclub NYE",
+        address: "92 9th Ave, Chelsea, Manhattan",
+        region: "NYC - Manhattan",
+        state: "NYC",
+        priceText: "From $150",
+        minPrice: 150,
+        times: "9:00 PM – 4:00 AM",
+        openBarStatus: "YES",
+        openBarText: "YES — 4-hour (9:00 PM–1:00 AM)",
+        music: "No headliner published; genre not stated",
+        musicTags: ["pop/top40", "hiphop", "house/edm"],
+        crowd: "21+; TAO Group flagship, tables or GA — upscale bottle-service club crowd (inference)",
+        crowdTags: ["upscale"],
+        scale: "big",
+        late: "late",
+        url: "https://taogroup.com/event/12-31-2026-new-years-eve-2027-tao-downtown-nightclub/"
+      },
+      {
+        id: 28,
+        name: "PHD Rooftop at Dream Downtown",
+        address: "355 W 16th St, Chelsea, Manhattan",
+        region: "NYC - Manhattan",
+        state: "NYC",
+        priceText: "From $150",
+        minPrice: 150,
+        times: "8:00 PM – 4:00 AM",
+        openBarStatus: "YES",
+        openBarText: "YES — 4-hour premium (9:00 PM–1:00 AM) + hors d'oeuvres + toast",
+        music: "Unnamed DJs; listing states \"electronic, hip hop, top 40, and open format\"",
+        musicTags: ["house/edm", "hiphop", "pop/top40"],
+        crowd: "21+; rooftop lounge with tables for 2–20 — upscale, table-driven hotel crowd (inference)",
+        crowdTags: ["upscale"],
+        scale: "mid",
+        late: "late",
+        url: "https://iconmarketing.ticketsauce.com/e/new-years-eve-at-phd-dream-hotel-downtown-nyc-2027"
+      },
+      {
+        id: 29,
+        name: "The Fleur Room (Moxy Chelsea)",
+        address: "105 W 28th St, 35th floor, Chelsea, Manhattan",
+        region: "NYC - Manhattan",
+        state: "NYC",
+        priceText: "From $175 (top GA tiers almost sold out)",
+        minPrice: 175,
+        times: "9:00 PM – 4:00 AM",
+        openBarStatus: "YES",
+        openBarText: "YES — 4-hour (9:00 PM–1:00 AM) + hors d'oeuvres + toast",
+        music: "Not stated — the ticket page names no DJ and no genre",
+        musicTags: ["pop/top40"],
+        crowd: "21+; glass-encased 35th-floor lounge with big table packages — glamorous hotel-rooftop crowd (inference)",
+        crowdTags: ["upscale"],
+        scale: "small",
+        late: "late",
+        url: "https://iconmarketing.ticketsauce.com/e/new-years-eve-at-the-fleur-room-2"
+      },
+      {
+        id: 30,
+        name: "230 Fifth Rooftop NYE",
+        address: "230 Fifth Ave, NoMad, Manhattan",
+        region: "NYC - Manhattan",
+        state: "NYC",
+        priceText: "$250",
+        minPrice: 250,
+        times: "Doors 7:30 PM, 8:00 PM – 2:00 AM",
+        openBarStatus: "YES",
+        openBarText: "YES — top shelf (8:00 PM–12:30 AM) + light bites",
+        music: "\"Multiple DJs, variety of music in different rooms\" — no acts or genres named",
+        musicTags: ["pop/top40", "hiphop", "house/edm"],
+        crowd: "21+; \"cocktail attire recommended,\" pitched at meeting hundreds of guests — big, mainstream, social crowd with many visitors (inference)",
+        crowdTags: ["casual", "upscale"],
+        scale: "big",
+        late: "classic",
+        url: "https://allevents.in/new-york/new-years-eve-2027-230-fifth-rooftop/100001988771602399"
+      },
+      {
+        id: 31,
+        name: "Le Poisson Rouge NYE",
+        address: "158 Bleecker St, Greenwich Village, Manhattan",
+        region: "NYC - Manhattan",
+        state: "NYC",
+        priceText: "From $30",
+        minPrice: 30,
+        times: "8:00 PM – 4:00 AM",
+        openBarStatus: "YES",
+        openBarText: "YES — 5-hour premium + midnight Prosecco toast",
+        music: "Unnamed DJ; listing states a house/EDM concert party with festival-quality audio and lighting",
+        musicTags: ["house/edm", "live/drag"],
+        crowd: "21+; concert-party format in a storied live-music room — music-first crowd, not bottle service (inference)",
+        crowdTags: ["underground", "casual"],
+        scale: "mid",
+        late: "late",
+        url: "https://feverup.com/m/828556"
+      },
+      {
+        id: 32,
+        name: "Harbor NYC NYE",
+        address: "621 W 46th St, Hell's Kitchen, Manhattan",
+        region: "NYC - Manhattan",
+        state: "NYC",
+        priceText: "GA from $32 (open-bar tickets from $99)",
+        minPrice: 32,
+        times: "8:00 PM – 4:00 AM",
+        openBarStatus: "PARTIAL",
+        openBarText: "PARTIAL — GA is cash bar; open-bar tickets from $99 (5-hour, 9:00 PM–2:00 AM)",
+        music: "Unnamed DJs (\"some of the city's best\"); genre not stated",
+        musicTags: ["pop/top40", "hiphop"],
+        crowd: "\"Black-tie atmosphere,\" upscale attire required, heavy VIP-table structure — dressed-up, table-oriented crowd (partly inference)",
+        crowdTags: ["upscale"],
+        scale: "big",
+        late: "late",
+        url: "https://mtsproductions.com/event/harbor-nyc-new-years-eve-2027-thursday-manhattan-december-31st/"
+      },
+      {
+        id: 33,
+        name: "Castell Terrace NYE (AC Hotel Times Square)",
+        address: "260 W 40th St, 21st floor, Midtown, Manhattan",
+        region: "NYC - Manhattan",
+        state: "NYC",
+        priceText: "$275 (rises to $300 week of)",
+        minPrice: 275,
+        times: "9:00 PM – 2:00 AM",
+        openBarStatus: "YES",
+        openBarText: "YES — 5-hour premium (9:00 PM–2:00 AM) + tapas + toast",
+        music: "DJ Five Venoms — \"hip-hop, open-format classics, and high-energy anthems\"",
+        musicTags: ["hiphop", "pop/top40"],
+        crowd: "Strictly 21+; \"neatly tailored, polished\" attire, caviar service, VIP fireplace tables — affluent hotel-rooftop crowd (partly inference)",
+        crowdTags: ["upscale"],
+        scale: "small",
+        late: "classic",
+        url: "https://www.castellnyc.com/new-years-eve-2026"
+      },
+      {
+        id: 34,
+        name: "Mr. Purple Rooftop & The Club (Hotel Indigo LES)",
+        address: "180 Orchard St, Lower East Side, Manhattan",
+        region: "NYC - Manhattan",
+        state: "NYC",
+        priceText: "From $158.88",
+        minPrice: 159,
+        times: "8:00 PM – finish not stated",
+        openBarStatus: "NOT_STATED",
+        openBarText: "Not stated",
+        music: "Not stated — no DJ or genre named on the listings",
+        musicTags: ["pop/top40"],
+        crowd: "21+; rooftop + club at a Hotel Indigo, from ~$183 on the latest listing — premium LES hotel-party crowd (inference)",
+        crowdTags: ["upscale"],
+        scale: "mid",
+        late: "late",
+        url: "https://yaynyc.com/parties/new-years-eve/manhattan"
+      },
+      {
+        id: 35,
+        name: "Terminal 5 — Ian Asher",
+        address: "610 W 56th St, Hell's Kitchen, Manhattan",
+        region: "NYC - Manhattan",
+        state: "NYC",
+        priceText: "Resale from $59.40",
+        minPrice: 59,
+        times: "10:00 PM – finish not stated",
+        openBarStatus: "NO",
+        openBarText: "NO",
+        music: "Ian Asher headlines a concert-format DJ show; categorized \"Dance / Electronic\"; no support acts named",
+        musicTags: ["house/edm", "live/drag"],
+        crowd: "21+; GA concert hall, no tables — younger EDM concert crowd (inference)",
+        crowdTags: ["underground", "casual"],
+        scale: "big",
+        late: "late",
+        url: "https://www.ticketmaster.com/terminal-5-tickets-new-york/venue/1112"
+      },
+      {
+        id: 36,
+        name: "SILO Brooklyn — Gravagerz",
+        address: "90 Scott Ave, Bushwick, Brooklyn",
+        region: "NYC - Brooklyn",
+        state: "NYC",
+        priceText: "From $89.61 (fees included)",
+        minPrice: 90,
+        times: "9:00 PM – 4:00 AM",
+        openBarStatus: "NO",
+        openBarText: "NO",
+        music: "Gravagerz — \"euphoric house\" blending house and UK garage, plus live aerialists and immersive visuals",
+        musicTags: ["house/edm", "live/drag"],
+        crowd: "21+; venue's stated safer-space policy — inclusive, dance-music-focused crowd (policy stated; crowd read is inference)",
+        crowdTags: ["underground", "lgbtq"],
+        scale: "mid",
+        late: "late",
+        url: "https://dice.fm/event/mxyl3r-new-years-eve-gravagerz-31st-dec-silo-brooklyn-brooklyn-tickets"
+      },
+      {
+        id: 37,
+        name: "Public Records — Party Animals",
+        address: "233 Butler St, Gowanus, Brooklyn",
+        region: "NYC - Brooklyn",
+        state: "NYC",
+        priceText: "From $57.68",
+        minPrice: 58,
+        times: "9:00 PM – 7:00 AM",
+        openBarStatus: "NO",
+        openBarText: "NO",
+        music: "Full lineup with set times across 3 rooms — Love Injection, Cinthie & Jeremy Sylvester, Kim Ann Foxman, Fred P, Subb-an, Nabihah Iqbal, Niyah West; genre not stated (house/disco underground)",
+        musicTags: ["house/edm", "disco"],
+        crowd: "Stated safer-space policy and door-enforced dress code; 10-hour marathon — committed underground dancers (inference)",
+        crowdTags: ["underground", "lgbtq"],
+        scale: "mid",
+        late: "marathon",
+        url: "https://app.ckord.com/performances/a576d84f-5c10-41e7-93ee-901366610084"
+      },
+      {
+        id: 38,
+        name: "Duggal Greenhouse — &ME",
+        address: "63 Flushing Ave, Brooklyn Navy Yard",
+        region: "NYC - Brooklyn",
+        state: "NYC",
+        priceText: "From $215.33 (fees included)",
+        minPrice: 215,
+        times: "9:00 PM – 4:00 AM",
+        openBarStatus: "NOT_STATED",
+        openBarText: "Not stated",
+        music: "&ME headlining — \"his first-ever solo show in the city apart from Keinemusik\"; genre not stated",
+        musicTags: ["house/edm"],
+        crowd: "21+; $215+ single-headliner warehouse show — Keinemusik/Afro-house devotees (inference)",
+        crowdTags: ["underground", "upscale"],
+        scale: "big",
+        late: "late",
+        url: "https://dice.fm/event/v35adv-me-new-years-eve-31st-dec-duggal-greenhouse-brooklyn-navy-yard-new-york-city-tickets"
+      },
+      {
+        id: 39,
+        name: "Moxy Williamsburg NYE (Jolene / Lillistar / Bar Bedford)",
+        address: "353 Bedford Ave, Williamsburg, Brooklyn",
+        region: "NYC - Brooklyn",
+        state: "NYC",
+        priceText: "From $30 (fees included)",
+        minPrice: 30,
+        times: "9:00 PM – 4:00 AM",
+        openBarStatus: "YES",
+        openBarText: "YES — 3.5-hour premium included",
+        music: "Not stated — the listing names no DJs and no genre",
+        musicTags: ["pop/top40", "house/edm"],
+        crowd: "21+; whole-hotel takeover with open bar included — young hotel-party crowd moving between rooms (inference)",
+        crowdTags: ["casual", "upscale"],
+        scale: "big",
+        late: "late",
+        url: "https://dice.fm/event/783ar6-new-years-eve-2027-at-moxy-williamsburg-31st-dec-moxy-williamsburg-jolenelillistarbar-bedford-new-york-tickets"
+      },
+      {
+        id: 40,
+        name: "Lost in Paradise Rooftop NYE",
+        address: "11-01 43rd Ave, Long Island City, Queens",
+        region: "NYC - Queens",
+        state: "NYC",
+        priceText: "Open Bar Admission $59",
+        minPrice: 59,
+        times: "8:00 PM – finish not stated",
+        openBarStatus: "YES",
+        openBarText: "YES — 8:00 PM–12:30 AM on the open-bar ticket",
+        music: "A \"surprise guest DJ\" (unnamed by design); genre not stated",
+        musicTags: ["pop/top40", "hiphop"],
+        crowd: "21+; open-bar GA plus VIP tables — mainstream Queens rooftop crowd (inference)",
+        crowdTags: ["casual", "upscale"],
+        scale: "mid",
+        late: "late",
+        url: "https://www.eventbrite.com/e/nye-2027-at-lost-in-paradise-rooftop-open-bar-djs-vip-tables-tickets-2004832998467"
+      },
+      {
+        id: 41,
+        name: "SIX26 Rooftop",
+        address: "128 Christopher Columbus Dr, Downtown Jersey City",
+        region: "New Jersey",
+        state: "NJ",
+        priceText: "$55.20 (fees included) · VIP $161.90",
+        minPrice: 55,
+        times: "9:00 PM – 3:00 AM",
+        openBarStatus: "PARTIAL",
+        openBarText: "PARTIAL — NO on GA (midnight toast included); VIP $161.90: YES, open bar 9 PM–1 AM",
+        music: "DJ U-FO-SO from 9 PM; genre not stated",
+        musicTags: ["pop/top40", "house/edm"],
+        crowd: "21+; the venue is Jersey City's LGBTQ lounge/rooftop — LGBTQ-friendly local crowd (inference from the venue's identity)",
+        crowdTags: ["lgbtq", "casual"],
+        scale: "small",
+        late: "late",
+        url: "https://www.eventbrite.com/e/new-years-eve-2027-at-six26-rooftop-jersey-city-tickets-2005173347460"
+      },
+      {
+        id: 42,
+        name: "The Ashford — Burlesque After Dark",
+        address: "145 Newark Ave, Downtown Jersey City",
+        region: "New Jersey",
+        state: "NJ",
+        priceText: "$55.20 (fees included) · VIP $161.90",
+        minPrice: 55,
+        times: "9:00 PM – 3:00 AM",
+        openBarStatus: "PARTIAL",
+        openBarText: "PARTIAL — NO on GA (toast included); VIP $161.90: YES, open bar 9 PM–1 AM",
+        music: "DJ Casper from 9 PM; genre not stated. Note: despite the name, the listing names no burlesque performers",
+        musicTags: ["pop/top40", "hiphop"],
+        crowd: "21+; GA plus Rooftop VIP and bottle service — mainstream local NJ party crowd (inference)",
+        crowdTags: ["casual", "upscale"],
+        scale: "mid",
+        late: "late",
+        url: "https://www.eventbrite.com/e/nye-2027-at-the-ashford-jersey-city-vip-open-bar-champagne-toast-tickets-2005174633306"
+      },
+      {
+        id: 43,
+        name: "W Hoboken — Posh New Year's Eve",
+        address: "225 River St, Hoboken",
+        region: "New Jersey",
+        state: "NJ",
+        priceText: "~$124 (rising)",
+        minPrice: 124,
+        times: "8:30 PM – 1:30 AM",
+        openBarStatus: "YES",
+        openBarText: "YES — premium",
+        music: "\"4 Top Jersey DJs: TBA soon\" across 2 rooms; promoter states \"Top 40 & Open Format\" with a DJ-led LED countdown",
+        musicTags: ["pop/top40"],
+        crowd: "21+; marketed as \"ultra-exclusive, upscale,\" VIP tables and balcony — dressed-up Hoboken crowd (promoter's framing)",
+        crowdTags: ["upscale"],
+        scale: "big",
+        late: "classic",
+        url: "https://happeningnext.com/event/the-w-hotel-hoboken-nye-party-2027-eid1ef0l0ujsnpr"
+      },
+      {
+        id: 44,
+        name: "The Ainsworth Hoboken NYE 27",
+        address: "310 Sinatra Dr, Hoboken",
+        region: "New Jersey",
+        state: "NJ",
+        priceText: "$102.09 (group of 2+: $92.07)",
+        minPrice: 102,
+        times: "9:00 PM – 4:00 AM",
+        openBarStatus: "YES",
+        openBarText: "YES — 5-hour premium (9 PM–2 AM)",
+        music: "Unnamed DJ; listing states \"Rock, Hip Hop, and Top 40 favorites\"",
+        musicTags: ["hiphop", "pop/top40"],
+        crowd: "Joonbug markets it to groups and solo attendees looking to meet people — \"social butterflies\" (listing's words); mainstream social crowd",
+        crowdTags: ["casual"],
+        scale: "mid",
+        late: "late",
+        url: "https://allevents.in/hoboken/ainsworth-hoboken-nye-27-hob/100001995098893497"
+      },
+      {
+        id: 45,
+        name: "Waterfront NYE Party Pass (Ainsworth + The Lola)",
+        address: "Hoboken waterfront",
+        region: "New Jersey",
+        state: "NJ",
+        priceText: "$118.05",
+        minPrice: 118,
+        times: "9:00 PM – 2:00 AM",
+        openBarStatus: "NOT_STATED",
+        openBarText: "Not stated on the pass listing",
+        music: "Not stated — no DJ or genre named for either venue on the pass listing",
+        musicTags: ["pop/top40"],
+        crowd: "21+; \"get glammed up,\" all-access wristband across two venues — bar-hopping party crowd (inference)",
+        crowdTags: ["casual", "upscale"],
+        scale: "big",
+        late: "classic",
+        url: "https://www.eventbrite.com/e/waterfront-nye-party-pass-nye-27-hob-tickets-1995108382880"
+      },
+      {
+        id: 46,
+        name: "The Highwood",
+        address: "500 Ave at Port Imperial Blvd, Weehawken",
+        region: "New Jersey",
+        state: "NJ",
+        priceText: "$100",
+        minPrice: 100,
+        times: "9:00 PM – 1:00 AM",
+        openBarStatus: "YES",
+        openBarText: "YES — premium 9 PM–midnight + hors d'oeuvres + toast",
+        music: "DJ Marty Rock; genre not stated; also a live broadcast of the Times Square ball drop",
+        musicTags: ["pop/top40"],
+        crowd: "\"Luxury waterfront celebration,\" bottle service and VIP tables — upscale, dressier NJ crowd (inference)",
+        crowdTags: ["upscale"],
+        scale: "mid",
+        late: "classic",
+        url: "https://bestofnj.com/features/holidays/new-years/nj-new-years-eve/"
+      },
+      {
+        id: 47,
+        name: "Dream360° — The Last Perreo of the Year",
+        address: "American Dream, East Rutherford",
+        region: "New Jersey",
+        state: "NJ",
+        priceText: "$24.64–$36.01",
+        minPrice: 25,
+        times: "9:00 PM – 3:00 AM",
+        openBarStatus: "PARTIAL",
+        openBarText: "PARTIAL — top-shelf 9:00–10:30 PM + midnight toast",
+        music: "Named DJ lineup (Lifestyle × TS × Mega Jay × J-Star × Werd Da Mouf); reggaeton/perreo all night",
+        musicTags: ["hiphop"],
+        crowd: "21+; \"dress to impress\" stated — dressed-up Latin-party crowd (partly inference)",
+        crowdTags: ["upscale", "casual"],
+        scale: "big",
+        late: "late",
+        url: "https://www.eventbrite.com/e/new-years-eve-the-last-perreo-of-the-year-dream360-e-rutherford-nj-tickets-2005404018403"
+      },
+      {
+        id: 48,
+        name: "Newark Culture Club NYE",
+        address: "563 Broad St, Newark",
+        region: "New Jersey",
+        state: "NJ",
+        priceText: "$15",
+        minPrice: 15,
+        times: "7:00 PM – 2:00 AM",
+        openBarStatus: "NO",
+        openBarText: "NO (midnight champagne toast included)",
+        music: "Live hip-hop from Rah Digga and EA$TSIDE BOP; pianist Raheem Veal early; DJ Anthony Jasper's all-vinyl sets span disco, funk, techno, house, jazz, latin, afrobeat",
+        musicTags: ["hiphop", "live/drag", "disco", "house/edm"],
+        crowd: "$15 ticket, hyper-local lineup — community arts/hip-hop crowd, much more casual than the hotel parties (inference)",
+        crowdTags: ["casual", "underground"],
+        scale: "small",
+        late: "classic",
+        url: "https://www.eventbrite.com/e/new-years-eve-at-newark-culture-club-tickets-2003534693201"
+      },
+      {
+        id: 49,
+        name: "Porta — Class Kills NYE",
+        address: "911 Kingsley St, Asbury Park",
+        region: "New Jersey",
+        state: "NJ",
+        priceText: "$20",
+        minPrice: 20,
+        times: "9:00 PM – 2:00 AM",
+        openBarStatus: "NOT_STATED",
+        openBarText: "Not stated",
+        music: "DJZA and DJ KEL; Resident Advisor tags it House — \"high-energy selections, late-night anthems\"",
+        musicTags: ["house/edm"],
+        crowd: "21+; $20 at a restaurant-turned-dancefloor — local Asbury Park dance crowd, the most casual night on this list (inference)",
+        crowdTags: ["casual", "underground"],
+        scale: "small",
+        late: "classic",
+        url: "https://ra.co/events/2590327"
+      },
+      {
+        id: 50,
+        name: "Birch Hoboken NYE",
+        address: "92 River St, Hoboken",
+        region: "New Jersey",
+        state: "NJ",
+        priceText: "$144.20–$161.26",
+        minPrice: 144,
+        times: "8:00 PM – finish not stated",
+        openBarStatus: "NOT_STATED",
+        openBarText: "Not stated for 2026",
+        music: "No DJs or genre published for 2026 (listing promises \"DJ's & Dancers\" only)",
+        musicTags: ["pop/top40", "live/drag"],
+        crowd: "21+; theme is \"Old Hollywood Glamour\" — dress to impress, dinner buffet, VIP bottle service — dressed-up Hoboken crowd (theme stated; crowd read partly inference)",
+        crowdTags: ["upscale"],
+        scale: "big",
+        late: "late",
+        url: "https://allevents.in/hoboken/all"
+      }
+    ];
+
+    // =========================================================================
+    // 2. QUESTIONNAIRE STEPS DEFINITION
+    // =========================================================================
+    const STEPS = [
+      {
+        id: "music",
+        title: "What music gets you on the dance floor?",
+        subtitle: "Select all that apply, or pick 'No preference' to keep it open.",
+        multi: true,
+        options: [
+          { value: "house/edm", label: "House / EDM / Electronic", desc: "Melodic house, tech house, club anthems & electronic", icon: "⚡" },
+          { value: "pop/top40", label: "Top 40 / Pop / Open Format", desc: "Party hits, mashups, sing-alongs & crowd favorites", icon: "✨" },
+          { value: "hiphop", label: "Hip-Hop / Latin / Perreo", desc: "Hip-hop sets, reggaeton, perreo & high-energy rhythms", icon: "🔥" },
+          { value: "disco", label: "Disco / Funk / Vinyl / Eclectic", desc: "Groovy disco, funk, vinyl selectors & cosmic cuts", icon: "🪩" },
+          { value: "live/drag", label: "Live Acts / Drag / Performers", desc: "Drag shows, aerialists, live vocals & theatrical acts", icon: "🎭" },
+          { value: "any", label: "No preference / Surprise me", desc: "I'm open to any great soundtrack for NYE", icon: "🎲", exclusive: true }
+        ]
+      },
+      {
+        id: "crowd",
+        title: "What crowd & vibe are you looking for?",
+        subtitle: "Pick one or more atmospheres that feel like your scene.",
+        multi: true,
+        options: [
+          { value: "lgbtq", label: "LGBTQ-Friendly / Queer Space", desc: "Queer nightclubs, circuit-house, safer-space & inclusive crowds", icon: "🏳️‍🌈" },
+          { value: "upscale", label: "Upscale / Bottle Service / Hotel Rooftop", desc: "Dress to impress, skyline views, VIP tables & glam venues", icon: "🥂" },
+          { value: "underground", label: "Underground / Music-First Dance Floor", desc: "No-phones policies, serious sound systems & dedicated dancers", icon: "🎧" },
+          { value: "casual", label: "Casual / Local / Social Mix", desc: "Laid-back, friendly, social crowds without heavy pretension", icon: "🎉" }
+        ]
+      },
+      {
+        id: "budget",
+        title: "What's your budget per person?",
+        subtitle: "Based on starting ticket tiers (prices may rise closer to NYE).",
+        multi: false,
+        options: [
+          { value: "under50", label: "Budget-Friendly (Under $50)", desc: "Great parties & open-bar deals starting under $50", icon: "💵" },
+          { value: "50to100", label: "Mid-Range ($50 – $100)", desc: "Solid club nights, Brooklyn favorites & NJ hotspots", icon: "💳" },
+          { value: "100to175", label: "Splurge ($100 – $175)", desc: "Headliner DJs, grand ballrooms & upscale hotels", icon: "💎" },
+          { value: "175plus", label: "All-Out ($175+ / No limit)", desc: "Mega-clubs, 100th-floor skydecks & luxury rooftops", icon: "👑" }
+        ]
+      },
+      {
+        id: "openBar",
+        title: "Does an open bar matter to you?",
+        subtitle: "Some venues include 4–6 hours of premium open bar; others are cash bar.",
+        multi: false,
+        options: [
+          { value: "must", label: "Must-have full open bar", desc: "Prioritize parties with a confirmed multi-hour open bar", icon: "🍸" },
+          { value: "nice", label: "Nice to have (full or partial)", desc: "Bonus points for open bar, happy hour, or VIP upgrade", icon: "🍾" },
+          { value: "any", label: "Doesn't matter / Cash bar is fine", desc: "I care more about the music, venue, and crowd", icon: "👌" }
+        ]
+      },
+      {
+        id: "location",
+        title: "Where do you want to celebrate?",
+        subtitle: "Choose your preferred boroughs or New Jersey.",
+        multi: true,
+        options: [
+          { value: "NYC - Manhattan", label: "Manhattan", desc: "Midtown, Chelsea, Meatpacking, LES, NoMad, Chinatown & Village", icon: "🏙️" },
+          { value: "NYC - Brooklyn", label: "Brooklyn", desc: "Williamsburg, Bushwick, Greenpoint, Gowanus & Fort Greene", icon: "🌉" },
+          { value: "NYC - Queens", label: "Queens", desc: "Ridgewood marathons & Long Island City rooftops", icon: "🌃" },
+          { value: "New Jersey", label: "New Jersey", desc: "Jersey City, Hoboken, Weehawken, Newark, East Rutherford & Asbury Park", icon: "🗽" },
+          { value: "any", label: "Anywhere in NYC & NJ", desc: "Show me the best matches across the entire metro area", icon: "🗺️", exclusive: true }
+        ]
+      },
+      {
+        id: "late",
+        title: "How late do you want to stay out?",
+        subtitle: "From a classic midnight toast to a 74-hour weekend marathon.",
+        multi: false,
+        options: [
+          { value: "classic", label: "Classic Night (Until ~1–2 AM)", desc: "Ring in 2027, dance a bit, and head home at a reasonable hour", icon: "🕛" },
+          { value: "late", label: "Late Night (Until ~3–4 AM)", desc: "Full club night energy well past midnight", icon: "🌙" },
+          { value: "marathon", label: "After-Hours / Marathon (5 AM+ / Nonstop)", desc: "Sunrise sets, 6–7 AM closings, or multi-day marathons", icon: "🌅" },
+          { value: "any", label: "Flexible / Doesn't matter", desc: "I'll play it by ear depending on the vibe", icon: "⏳" }
+        ]
+      },
+      {
+        id: "scale",
+        title: "Big blowout or something more intimate?",
+        subtitle: "Pick the venue scale that feels right for your crew.",
+        multi: false,
+        options: [
+          { value: "big", label: "Big Event", desc: "Mega-clubs, warehouses, hotel takeovers & grand ballrooms", icon: "🏟️" },
+          { value: "mid", label: "Mid-Size Club / Multi-Room Venue", desc: "Lively multi-room clubs, lounges & rooftops", icon: "🏢" },
+          { value: "small", label: "Smaller / Intimate / Local Spot", desc: "Boutique rooftops, historic brasseries & neighborhood gems", icon: "🕯️" },
+          { value: "any", label: "No preference", desc: "Any size works as long as the party is great", icon: "✨" }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 3. APP STATE & STORAGE
+    // =========================================================================
+    const state = {
+      view: "landing", // 'landing' | 'quiz' | 'results' | 'browse' | 'shortlist'
+      stepIndex: 0,
+      answers: {
+        music: [],
+        crowd: [],
+        budget: null,
+        openBar: null,
+        location: [],
+        late: null,
+        scale: null
+      },
+      showAllResults: false,
+      searchQuery: "",
+      regionFilter: "ALL", // 'ALL' | 'NYC' | 'NJ'
+      openBarFilter: "ALL", // 'ALL' | 'YES' | 'PARTIAL'
+      shortlist: []
+    };
+
+    // Load shortlist from localStorage safely
+    try {
+      const saved = localStorage.getItem("nye2026_shortlist");
+      if (saved) state.shortlist = JSON.parse(saved);
+    } catch (e) {
+      state.shortlist = [];
+    }
+
+    function saveShortlist() {
+      try {
+        localStorage.setItem("nye2026_shortlist", JSON.stringify(state.shortlist));
+      } catch (e) {}
+      updateShortlistBadge();
+    }
+
+    function updateShortlistBadge() {
+      const badge = document.getElementById("shortlistCountBadge");
+      if (badge) badge.textContent = state.shortlist.length;
+    }
+
+    let toastTimeout = null;
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      const text = document.getElementById("toastText");
+      if (!toast || !text) return;
+      text.textContent = msg;
+      toast.classList.remove("opacity-0", "translate-y-3");
+      toast.classList.add("opacity-100", "translate-y-0");
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add("opacity-0", "translate-y-3");
+        toast.classList.remove("opacity-100", "translate-y-0");
+      }, 2200);
+    }
+
+    function toggleShortlist(partyId) {
+      const idx = state.shortlist.indexOf(partyId);
+      if (idx === -1) {
+        state.shortlist.push(partyId);
+        showToast("Saved to your Shortlist ♥");
+      } else {
+        state.shortlist.splice(idx, 1);
+        showToast("Removed from Shortlist");
+      }
+      saveShortlist();
+      render();
+    }
+
+    // =========================================================================
+    // 4. WEIGHTED SCORING ENGINE (0–100%)
+    // =========================================================================
+    function scoreParty(party, answers) {
+      let score = 0;
+      const reasons = [];
+
+      // 1. Location (22 pts)
+      const locs = answers.location || [];
+      if (locs.length === 0 || locs.includes("any")) {
+        score += 22;
+      } else if (locs.includes(party.region)) {
+        score += 22;
+        reasons.push(party.region.replace("NYC - ", ""));
+      } else {
+        const wantsNYC = locs.some(l => l.startsWith("NYC"));
+        const wantsNJ = locs.includes("New Jersey");
+        if (party.state === "NYC" && wantsNYC) {
+          score += 7; // Right state, different borough
+        } else if ((party.state === "NYC" && !wantsNYC) || (party.state === "NJ" && !wantsNJ)) {
+          score -= 22; // Strong penalty for wrong state
+        }
+      }
+
+      // 2. Budget (20 pts)
+      const b = answers.budget;
+      const p = party.minPrice;
+      if (!b || b === "175plus") {
+        score += 20;
+        if (b === "175plus" && p >= 150) reasons.push("Premium tier");
+      } else if (b === "under50") {
+        if (p <= 50) {
+          score += 20;
+          reasons.push("Under $50");
+        } else if (p <= 70) {
+          score += 10;
+        } else {
+          score -= 16;
+        }
+      } else if (b === "50to100") {
+        if (p >= 45 && p <= 105) {
+          score += 20;
+          reasons.push("In budget");
+        } else if (p < 45) {
+          score += 17;
+          reasons.push("Under budget");
+        } else if (p <= 135) {
+          score += 8;
+        } else {
+          score -= 14;
+        }
+      } else if (b === "100to175") {
+        if (p >= 85 && p <= 175) {
+          score += 20;
+          reasons.push("In budget");
+        } else if (p < 85) {
+          score += 16;
+          reasons.push("Under budget");
+        } else if (p <= 215) {
+          score += 8;
+        } else {
+          score -= 10;
+        }
+      }
+
+      // 3. Open Bar (16 pts)
+      const ob = answers.openBar;
+      if (!ob || ob === "any") {
+        score += 16;
+      } else if (ob === "must") {
+        if (party.openBarStatus === "YES") {
+          score += 16;
+          reasons.push("Full open bar");
+        } else if (party.openBarStatus === "PARTIAL") {
+          score += 6;
+          reasons.push("Partial open bar");
+        } else if (party.openBarStatus === "NOT_STATED") {
+          score += 2;
+        } else {
+          score -= 16; // Strong penalty when must-have open bar
+        }
+      } else if (ob === "nice") {
+        if (party.openBarStatus === "YES") {
+          score += 16;
+          reasons.push("Open bar");
+        } else if (party.openBarStatus === "PARTIAL") {
+          score += 13;
+          reasons.push("Partial open bar");
+        } else if (party.openBarStatus === "NOT_STATED") {
+          score += 8;
+        } else {
+          score += 5;
+        }
+      }
+
+      // 4. Music Vibe (16 pts)
+      const mSel = answers.music || [];
+      if (mSel.length === 0 || mSel.includes("any")) {
+        score += 16;
+      } else {
+        const matches = mSel.filter(tag => party.musicTags.includes(tag));
+        if (matches.length > 0) {
+          const ratio = matches.length / mSel.length;
+          score += Math.round(10 + 6 * ratio);
+          const labels = {
+            "house/edm": "House/EDM",
+            "pop/top40": "Top 40/Pop",
+            "hiphop": "Hip-Hop/Latin",
+            "disco": "Disco/Vinyl",
+            "live/drag": "Live/Drag"
+          };
+          reasons.push(labels[matches[0]]);
+        } else {
+          score += 1;
+        }
+      }
+
+      // 5. Crowd & Atmosphere (14 pts)
+      const cSel = answers.crowd || [];
+      if (cSel.length === 0) {
+        score += 14;
+      } else {
+        const matches = cSel.filter(tag => party.crowdTags.includes(tag));
+        if (matches.length > 0) {
+          const ratio = matches.length / cSel.length;
+          score += Math.round(9 + 5 * ratio);
+          const labels = {
+            "lgbtq": "LGBTQ-friendly",
+            "upscale": "Upscale vibe",
+            "underground": "Underground dance",
+            "casual": "Casual/social"
+          };
+          reasons.push(labels[matches[0]]);
+        } else {
+          score += 1;
+        }
+      }
+
+      // 6. Late-Night Hours (6 pts)
+      const l = answers.late;
+      if (!l || l === "any") {
+        score += 6;
+      } else if (party.late === l) {
+        score += 6;
+        if (l === "marathon") reasons.push("Marathon hours");
+        else if (l === "late") reasons.push("Late night");
+        else if (l === "classic") reasons.push("Classic hours");
+      } else if (
+        (l === "classic" && party.late === "late") ||
+        (l === "late" && (party.late === "classic" || party.late === "marathon")) ||
+        (l === "marathon" && party.late === "late")
+      ) {
+        score += 3;
+      } else {
+        score += 1;
+      }
+
+      // 7. Event Scale (6 pts)
+      const s = answers.scale;
+      if (!s || s === "any") {
+        score += 6;
+      } else if (party.scale === s) {
+        score += 6;
+      } else if (
+        (s === "big" && party.scale === "mid") ||
+        (s === "mid") ||
+        (s === "small" && party.scale === "mid")
+      ) {
+        score += 3;
+      } else {
+        score += 1;
+      }
+
+      const finalScore = Math.max(0, Math.min(100, Math.round(score)));
+      return {
+        party,
+        score: finalScore,
+        reasons: [...new Set(reasons)].slice(0, 4)
+      };
+    }
+
+    function getRankedParties() {
+      return PARTIES
+        .map(p => scoreParty(p, state.answers))
+        .sort((a, b) => b.score - a.score || a.party.minPrice - b.party.minPrice);
+    }
+
+    // =========================================================================
+    // 5. NAVIGATION & INTERACTION HANDLERS
+    // =========================================================================
+    function goHome() {
+      state.view = "landing";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      render();
+    }
+
+    function startQuiz() {
+      state.view = "quiz";
+      state.stepIndex = 0;
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      render();
+    }
+
+    function retakeQuiz() {
+      state.answers = {
+        music: [],
+        crowd: [],
+        budget: null,
+        openBar: null,
+        location: [],
+        late: null,
+        scale: null
+      };
+      state.showAllResults = false;
+      state.stepIndex = 0;
+      state.view = "quiz";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      render();
+    }
+
+    function editAnswers() {
+      state.stepIndex = 0;
+      state.view = "quiz";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      render();
+    }
+
+    function openBrowseAll() {
+      state.view = "browse";
+      state.searchQuery = "";
+      state.regionFilter = "ALL";
+      state.openBarFilter = "ALL";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      render();
+    }
+
+    function openShortlistView() {
+      state.view = "shortlist";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      render();
+    }
+
+    function selectOption(stepId, value, isMulti, isExclusive) {
+      if (isMulti) {
+        let current = state.answers[stepId] || [];
+        if (isExclusive) {
+          current = current.includes(value) ? [] : [value];
+        } else {
+          // Remove exclusive 'any' if another option is chosen
+          current = current.filter(v => v !== "any");
+          if (current.includes(value)) {
+            current = current.filter(v => v !== value);
+          } else {
+            current.push(value);
+          }
+        }
+        state.answers[stepId] = current;
+      } else {
+        state.answers[stepId] = value;
+      }
+      render();
+    }
+
+    function nextStep() {
+      if (state.stepIndex < STEPS.length - 1) {
+        state.stepIndex++;
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        render();
+      } else {
+        state.view = "results";
+        state.showAllResults = false;
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        render();
+      }
+    }
+
+    function prevStep() {
+      if (state.stepIndex > 0) {
+        state.stepIndex--;
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        render();
+      } else {
+        goHome();
+      }
+    }
+
+    function skipStep() {
+      const step = STEPS[state.stepIndex];
+      state.answers[step.id] = step.multi ? [] : null;
+      nextStep();
+    }
+
+    function toggleShowAllResults() {
+      state.showAllResults = !state.showAllResults;
+      render();
+    }
+
+    function updateSearch(val) {
+      state.searchQuery = val;
+      renderPartyListOnly();
+    }
+
+    function setRegionFilter(val) {
+      state.regionFilter = val;
+      render();
+    }
+
+    function setOpenBarFilter(val) {
+      state.openBarFilter = val;
+      render();
+    }
+
+    // =========================================================================
+    // 6. UI RENDERING COMPONENTS
+    // =========================================================================
+    function getOpenBarPill(party) {
+      if (party.openBarStatus === "YES") {
+        return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+          Open Bar: ${party.openBarText}
+        </span>`;
+      }
+      if (party.openBarStatus === "PARTIAL") {
+        return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">
+          <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+          Open Bar: ${party.openBarText}
+        </span>`;
+      }
+      if (party.openBarStatus === "NO") {
+        return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-500/15 text-rose-300 border border-rose-500/30">
+          <span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span>
+          Open Bar: ${party.openBarText}
+        </span>`;
+      }
+      return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-500/15 text-slate-300 border border-slate-500/30">
+        <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
+        Open Bar: ${party.openBarText}
+      </span>`;
+    }
+
+    function renderPartyCard(item, rankIndex, showMatchScore) {
+      const party = item.party || item;
+      const score = item.score;
+      const reasons = item.reasons || [];
+      const isSaved = state.shortlist.includes(party.id);
+
+      const stateBadgeClass = party.state === "NYC"
+        ? "bg-violet-500/20 text-violet-200 border-violet-500/30"
+        : "bg-sky-500/20 text-sky-200 border-sky-500/30";
+
+      let scoreBadgeColor = "from-champagne-400 to-amber-500 text-obsidian";
+      if (score < 75) scoreBadgeColor = "from-violet-400 to-fuchsia-500 text-white";
+      if (score < 50) scoreBadgeColor = "from-slate-600 to-slate-700 text-slate-200";
+
+      return `
+        <article class="glass-card glass-card-hover rounded-2xl p-5 sm:p-6 flex flex-col gap-4 relative overflow-hidden">
+          <!-- Header Row -->
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div class="flex items-start gap-3 flex-1 min-w-[220px]">
+              ${rankIndex !== null ? `
+                <div class="shrink-0 w-9 h-9 rounded-xl bg-white/10 border border-white/15 flex items-center justify-center font-extrabold text-sm ${rankIndex < 3 ? 'text-champagne-400 border-champagne-400/40 bg-champagne-400/10' : 'text-slate-300'}">
+                  #${rankIndex + 1}
+                </div>
+              ` : ''}
+              <div>
+                <div class="flex flex-wrap items-center gap-2 mb-1">
+                  <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold border ${stateBadgeClass}">
+                    ${party.region}
+                  </span>
+                  ${showMatchScore ? `
+                    <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-gradient-to-r ${scoreBadgeColor} shadow-sm">
+                      ${score}% Match
+                    </span>
+                  ` : ''}
+                </div>
+                <h3 class="text-lg sm:text-xl font-bold text-white leading-snug">${party.name}</h3>
+                <p class="text-xs sm:text-sm text-slate-400 mt-0.5 flex items-center gap-1.5">
+                  <svg class="w-3.5 h-3.5 text-champagne-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                  <span>${party.address}</span>
+                </p>
+              </div>
+            </div>
+
+            <!-- Price & Save Button -->
+            <div class="flex items-center gap-2.5 self-start">
+              <div class="text-right">
+                <div class="text-xs uppercase tracking-wider text-slate-400 font-medium">Price</div>
+                <div class="text-sm sm:text-base font-bold text-champagne-300">${party.priceText}</div>
+              </div>
+              <button
+                onclick="toggleShortlist(${party.id})"
+                title="${isSaved ? 'Remove from Shortlist' : 'Save to Shortlist'}"
+                class="p-2.5 rounded-xl border transition ${isSaved ? 'bg-pink-500/20 border-pink-400/50 text-pink-400' : 'bg-white/5 border-white/10 text-slate-400 hover:text-pink-300 hover:border-pink-400/30'}"
+              >
+                <svg class="w-5 h-5" fill="${isSaved ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Times & Open Bar Row -->
+          <div class="flex flex-wrap items-center gap-2.5 pt-1">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-white/5 text-slate-200 border border-white/10">
+              <svg class="w-3.5 h-3.5 text-champagne-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              ${party.times}
+            </span>
+            ${getOpenBarPill(party)}
+          </div>
+
+          <!-- Music & Crowd Details -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm bg-black/25 rounded-xl p-3.5 border border-white/5">
+            <div>
+              <div class="text-[11px] uppercase tracking-wider font-semibold text-violet-300 mb-1">Music</div>
+              <p class="text-slate-200 leading-relaxed text-xs sm:text-sm">${party.music}</p>
+            </div>
+            <div>
+              <div class="text-[11px] uppercase tracking-wider font-semibold text-champagne-300 mb-1">Crowd &amp; Vibe</div>
+              <p class="text-slate-200 leading-relaxed text-xs sm:text-sm">${party.crowd}</p>
+            </div>
+          </div>
+
+          <!-- Bottom Row: Match Reasons + CTA Link -->
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+            <div class="flex flex-wrap items-center gap-1.5">
+              ${reasons.length > 0 ? `
+                <span class="text-[11px] text-slate-400 mr-1">Matched:</span>
+                ${reasons.map(r => `<span class="px-2 py-0.5 rounded-md bg-champagne-400/10 border border-champagne-400/25 text-champagne-300 text-[11px] font-medium">${r}</span>`).join('')}
+              ` : ''}
+            </div>
+
+            <a
+              href="${party.url}"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-champagne-400 to-amber-500 hover:from-champagne-300 hover:to-amber-400 text-obsidian font-bold text-xs sm:text-sm shadow-lg shadow-champagne-400/15 transition transform active:scale-[0.98]"
+            >
+              <span>View Tickets / Event Link</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+            </a>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderLanding() {
+      return `
+        <section class="max-w-3xl mx-auto text-center py-8 sm:py-16 animate-fade-up">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-champagne-400/10 border border-champagne-400/30 text-champagne-300 text-xs sm:text-sm font-semibold mb-6">
+            <span>✨ Thursday, December 31, 2026</span>
+            <span class="text-white/30">•</span>
+            <span>50 Curated Picks</span>
+          </div>
+
+          <h1 class="text-4xl sm:text-6xl font-extrabold tracking-tight text-white leading-[1.08] mb-5">
+            Find Your <span class="bg-gradient-to-r from-champagne-300 via-amber-400 to-fuchsia-400 bg-clip-text text-transparent">NYE 2026</span> Party in NYC &amp; NJ
+          </h1>
+
+          <p class="text-base sm:text-lg text-slate-300 max-w-2xl mx-auto leading-relaxed mb-10">
+            Answer 7 quick questions about your music taste, crowd vibe, budget, open bar preference, and location—and we'll rank the best matches from 50 hand-picked New Year's Eve parties across Manhattan, Brooklyn, Queens, and New Jersey.
+          </p>
+
+          <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+            <button
+              onclick="startQuiz()"
+              class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-champagne-400 via-amber-400 to-amber-500 hover:from-champagne-300 hover:to-amber-400 text-obsidian font-extrabold text-base shadow-xl shadow-champagne-400/20 transition transform hover:-translate-y-0.5 active:translate-y-0"
+            >
+              Start Questionnaire →
+            </button>
+            <button
+              onclick="openBrowseAll()"
+              class="w-full sm:w-auto px-8 py-4 rounded-2xl glass-card hover:bg-white/10 text-white font-semibold text-base border border-white/15 transition"
+            >
+              Browse All 50 Parties
+            </button>
+          </div>
+
+          <!-- Quick Highlights -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-14 text-left">
+            <div class="glass-card rounded-2xl p-4">
+              <div class="text-2xl font-extrabold text-champagne-400">40</div>
+              <div class="text-xs text-slate-400 mt-0.5">NYC Parties (Manhattan, BK, QNS)</div>
+            </div>
+            <div class="glass-card rounded-2xl p-4">
+              <div class="text-2xl font-extrabold text-sky-400">10</div>
+              <div class="text-xs text-slate-400 mt-0.5">New Jersey Picks (JC, Hoboken &amp; more)</div>
+            </div>
+            <div class="glass-card rounded-2xl p-4">
+              <div class="text-2xl font-extrabold text-emerald-400">$15–$275</div>
+              <div class="text-xs text-slate-400 mt-0.5">From local gems to 100th-floor skydecks</div>
+            </div>
+            <div class="glass-card rounded-2xl p-4">
+              <div class="text-2xl font-extrabold text-fuchsia-400">7 Steps</div>
+              <div class="text-xs text-slate-400 mt-0.5">Personalized match score &amp; shortlist</div>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderQuiz() {
+      const step = STEPS[state.stepIndex];
+      const progress = Math.round(((state.stepIndex + 1) / STEPS.length) * 100);
+      const currentVal = state.answers[step.id];
+      const hasSelection = step.multi ? (currentVal && currentVal.length > 0) : Boolean(currentVal);
+
+      return `
+        <section class="max-w-3xl mx-auto animate-fade-up">
+          <!-- Progress Bar -->
+          <div class="mb-6">
+            <div class="flex items-center justify-between text-xs sm:text-sm text-slate-400 mb-2">
+              <span class="font-semibold text-champagne-300">Step ${state.stepIndex + 1} of ${STEPS.length}</span>
+              <span>${progress}% complete</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-white/10 overflow-hidden">
+              <div class="h-full rounded-full bg-gradient-to-r from-champagne-400 via-amber-400 to-fuchsia-500 transition-all duration-300" style="width: ${progress}%"></div>
+            </div>
+          </div>
+
+          <!-- Question Card -->
+          <div class="glass-card rounded-3xl p-6 sm:p-8 shadow-2xl">
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight mb-2">${step.title}</h2>
+            <p class="text-sm sm:text-base text-slate-400 mb-6">${step.subtitle}</p>
+
+            <!-- Options Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              ${step.options.map(opt => {
+                const isSelected = step.multi
+                  ? (currentVal || []).includes(opt.value)
+                  : currentVal === opt.value;
+
+                return `
+                  <button
+                    type="button"
+                    onclick="selectOption('${step.id}', '${opt.value}', ${step.multi}, ${Boolean(opt.exclusive)})"
+                    class="option-card text-left p-4 rounded-2xl border border-white/10 bg-white/[0.03] hover:bg-white/[0.07] hover:border-white/25 flex items-start gap-3.5 ${isSelected ? 'selected' : ''}"
+                  >
+                    <span class="text-2xl leading-none mt-0.5 shrink-0">${opt.icon}</span>
+                    <div class="flex-1">
+                      <div class="font-bold text-sm sm:text-base text-white flex items-center justify-between gap-2">
+                        <span>${opt.label}</span>
+                        ${isSelected ? `<span class="text-champagne-400 text-sm">✓</span>` : ''}
+                      </div>
+                      <p class="text-xs text-slate-400 mt-1 leading-relaxed">${opt.desc}</p>
+                    </div>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            <!-- Controls -->
+            <div class="flex items-center justify-between gap-3 mt-8 pt-6 border-t border-white/10">
+              <button
+                onclick="prevStep()"
+                class="px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 font-semibold text-sm transition"
+              >
+                ← Back
+              </button>
+
+              <div class="flex items-center gap-2.5">
+                <button
+                  onclick="skipStep()"
+                  class="px-4 py-2.5 rounded-xl text-slate-400 hover:text-white font-medium text-sm transition"
+                >
+                  Skip
+                </button>
+                <button
+                  onclick="nextStep()"
+                  class="px-6 py-2.5 rounded-xl font-bold text-sm transition shadow-lg ${
+                    hasSelection
+                      ? 'bg-gradient-to-r from-champagne-400 to-amber-500 hover:from-champagne-300 hover:to-amber-400 text-obsidian shadow-champagne-400/20'
+                      : 'bg-white/15 hover:bg-white/20 text-white'
+                  }"
+                >
+                  ${state.stepIndex === STEPS.length - 1 ? 'See My Matches ✨' : 'Next →'}
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderFilterBar() {
+      return `
+        <div class="glass-card rounded-2xl p-4 mb-6 flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
+          <div class="relative flex-1">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+            <input
+              id="partySearchInput"
+              type="text"
+              value="${state.searchQuery.replace(/"/g, '&quot;')}"
+              oninput="updateSearch(this.value)"
+              placeholder="Search venue, neighborhood, DJ, music, or crowd..."
+              class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-black/40 border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-champagne-400/60"
+            />
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="inline-flex rounded-xl bg-black/40 p-1 border border-white/10 text-xs font-semibold">
+              <button onclick="setRegionFilter('ALL')" class="px-3 py-1.5 rounded-lg transition ${state.regionFilter === 'ALL' ? 'bg-champagne-400 text-obsidian' : 'text-slate-400 hover:text-white'}">All</button>
+              <button onclick="setRegionFilter('NYC')" class="px-3 py-1.5 rounded-lg transition ${state.regionFilter === 'NYC' ? 'bg-violet-500 text-white' : 'text-slate-400 hover:text-white'}">NYC</button>
+              <button onclick="setRegionFilter('NJ')" class="px-3 py-1.5 rounded-lg transition ${state.regionFilter === 'NJ' ? 'bg-sky-500 text-white' : 'text-slate-400 hover:text-white'}">NJ</button>
+            </div>
+
+            <div class="inline-flex rounded-xl bg-black/40 p-1 border border-white/10 text-xs font-semibold">
+              <button onclick="setOpenBarFilter('ALL')" class="px-3 py-1.5 rounded-lg transition ${state.openBarFilter === 'ALL' ? 'bg-white/15 text-white' : 'text-slate-400 hover:text-white'}">Any Bar</button>
+              <button onclick="setOpenBarFilter('YES')" class="px-3 py-1.5 rounded-lg transition ${state.openBarFilter === 'YES' ? 'bg-emerald-500 text-obsidian' : 'text-slate-400 hover:text-white'}">Open Bar</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function applyInlineFilters(items) {
+      const q = state.searchQuery.trim().toLowerCase();
+      return items.filter(item => {
+        const p = item.party || item;
+        if (state.regionFilter !== "ALL" && p.state !== state.regionFilter) return false;
+        if (state.openBarFilter === "YES" && p.openBarStatus !== "YES" && p.openBarStatus !== "PARTIAL") return false;
+        if (q) {
+          const hay = `${p.name} ${p.address} ${p.region} ${p.music} ${p.crowd} ${p.priceText}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderResults() {
+      const ranked = getRankedParties();
+      const visible = state.showAllResults ? applyInlineFilters(ranked) : ranked.slice(0, 10);
+
+      return `
+        <section class="animate-fade-up">
+          <!-- Results Header -->
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+            <div>
+              <div class="text-xs font-bold uppercase tracking-widest text-champagne-400 mb-1">Your Personalized Rankings</div>
+              <h2 class="text-2xl sm:text-4xl font-extrabold text-white tracking-tight">
+                ${state.showAllResults ? 'All 50 Parties Ranked' : 'Top 10 NYE 2026 Matches'}
+              </h2>
+              <p class="text-sm text-slate-400 mt-1">Ranked by location, budget, open bar, music, crowd, hours &amp; scale.</p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="editAnswers()" class="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs sm:text-sm font-semibold text-white transition">
+                Edit Answers
+              </button>
+              <button onclick="retakeQuiz()" class="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs sm:text-sm font-semibold text-slate-300 transition">
+                Retake Quiz
+              </button>
+              <button onclick="toggleShowAllResults()" class="px-4 py-2 rounded-xl bg-champagne-400/15 hover:bg-champagne-400/25 border border-champagne-400/40 text-xs sm:text-sm font-semibold text-champagne-300 transition">
+                ${state.showAllResults ? 'Show Top 10 Only' : 'Show All 50 Ranked'}
+              </button>
+            </div>
+          </div>
+
+          ${state.showAllResults ? renderFilterBar() : ''}
+
+          <!-- Party List -->
+          <div id="partyListContainer" class="flex flex-col gap-4">
+            ${visible.length > 0
+              ? visible.map((item, idx) => renderPartyCard(item, idx, true)).join('')
+              : `<div class="glass-card rounded-2xl p-10 text-center text-slate-400">No parties match your current search filter.</div>`
+            }
+          </div>
+
+          ${!state.showAllResults ? `
+            <div class="mt-8 text-center">
+              <button onclick="toggleShowAllResults()" class="px-6 py-3 rounded-2xl glass-card hover:bg-white/10 border border-white/15 text-sm font-semibold text-white transition">
+                View All 50 Ranked Parties →
+              </button>
+            </div>
+          ` : ''}
+        </section>
+      `;
+    }
+
+    function renderBrowseAll() {
+      const filtered = applyInlineFilters(PARTIES);
+      return `
+        <section class="animate-fade-up">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+            <div>
+              <div class="text-xs font-bold uppercase tracking-widest text-violet-400 mb-1">Full Directory</div>
+              <h2 class="text-2xl sm:text-4xl font-extrabold text-white tracking-tight">All 50 NYE 2026 Parties</h2>
+              <p class="text-sm text-slate-400 mt-1">Showing ${filtered.length} of 50 curated options across NYC &amp; NJ.</p>
+            </div>
+
+            <button onclick="startQuiz()" class="self-start md:self-auto px-5 py-2.5 rounded-xl bg-gradient-to-r from-champagne-400 to-amber-500 text-obsidian font-bold text-sm shadow-lg shadow-champagne-400/15 transition">
+              Take Questionnaire to Rank →
+            </button>
+          </div>
+
+          ${renderFilterBar()}
+
+          <div id="partyListContainer" class="flex flex-col gap-4">
+            ${filtered.length > 0
+              ? filtered.map(party => renderPartyCard(party, party.id - 1, false)).join('')
+              : `<div class="glass-card rounded-2xl p-10 text-center text-slate-400">No parties match your search. Try clearing filters.</div>`
+            }
+          </div>
+        </section>
+      `;
+    }
+
+    function renderShortlist() {
+      const savedParties = PARTIES.filter(p => state.shortlist.includes(p.id));
+      return `
+        <section class="animate-fade-up">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+            <div>
+              <div class="text-xs font-bold uppercase tracking-widest text-pink-400 mb-1">Your Favorites</div>
+              <h2 class="text-2xl sm:text-4xl font-extrabold text-white tracking-tight">Saved Shortlist (${savedParties.length})</h2>
+              <p class="text-sm text-slate-400 mt-1">Compare your top picks side by side before grabbing tickets.</p>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button onclick="openBrowseAll()" class="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs sm:text-sm font-semibold text-slate-200 transition">
+                Browse All 50
+              </button>
+              <button onclick="startQuiz()" class="px-4 py-2 rounded-xl bg-champagne-400/15 hover:bg-champagne-400/25 border border-champagne-400/40 text-xs sm:text-sm font-semibold text-champagne-300 transition">
+                Questionnaire
+              </button>
+            </div>
+          </div>
+
+          ${savedParties.length > 0 ? `
+            <div class="flex flex-col gap-4">
+              ${savedParties.map((party, idx) => renderPartyCard(party, idx, false)).join('')}
+            </div>
+          ` : `
+            <div class="glass-card rounded-3xl p-12 text-center">
+              <div class="text-4xl mb-3">🥂</div>
+              <h3 class="text-xl font-bold text-white mb-2">Your shortlist is empty</h3>
+              <p class="text-sm text-slate-400 max-w-md mx-auto mb-6">
+                Tap the heart icon on any party card to save it here for easy comparison.
+              </p>
+              <button onclick="startQuiz()" class="px-6 py-3 rounded-xl bg-gradient-to-r from-champagne-400 to-amber-500 text-obsidian font-bold text-sm">
+                Find Your Matches →
+              </button>
+            </div>
+          `}
+        </section>
+      `;
+    }
+
+    function renderPartyListOnly() {
+      const container = document.getElementById("partyListContainer");
+      if (!container) return;
+      if (state.view === "results") {
+        const ranked = getRankedParties();
+        const visible = applyInlineFilters(ranked);
+        container.innerHTML = visible.length > 0
+          ? visible.map((item, idx) => renderPartyCard(item, idx, true)).join('')
+          : `<div class="glass-card rounded-2xl p-10 text-center text-slate-400">No parties match your current search filter.</div>`;
+      } else if (state.view === "browse") {
+        const filtered = applyInlineFilters(PARTIES);
+        container.innerHTML = filtered.length > 0
+          ? filtered.map(party => renderPartyCard(party, party.id - 1, false)).join('')
+          : `<div class="glass-card rounded-2xl p-10 text-center text-slate-400">No parties match your search. Try clearing filters.</div>`;
+      }
+    }
+
+    function render() {
+      const root = document.getElementById("appRoot");
+      if (!root) return;
+      updateShortlistBadge();
+
+      if (state.view === "landing") {
+        root.innerHTML = renderLanding();
+      } else if (state.view === "quiz") {
+        root.innerHTML = renderQuiz();
+      } else if (state.view === "results") {
+        root.innerHTML = renderResults();
+      } else if (state.view === "browse") {
+        root.innerHTML = renderBrowseAll();
+      } else if (state.view === "shortlist") {
+        root.innerHTML = renderShortlist();
+      }
+    }
+
+    // Initial render
+    window.addEventListener("DOMContentLoaded", render);
+  </script>
+</body>
+</html>
